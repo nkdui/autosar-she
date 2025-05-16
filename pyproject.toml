@@ -1,0 +1,24 @@
+[project]
+name = "autosar-she"
+version = "1.0.0"
+description = "Implementation of AUTOSAR-SHE MemoryUpdate protocol in Python"
+readme = "README.md"
+requires-python = ">=3.11, <3.15"
+authors = [{ name = "Nguyen Khac Duy", email = "nkduy.prv@gmail.com" }]
+dependencies = ["bitarray>=3.7.2", "cryptography>=46.0.2"]
+
+[dependency-groups]
+lint = ["mypy>=1.18.2", "pylint>=4.0.1", "ruff>=0.14.0"]
+test = ["pytest-cov>=7.1.0"]
+all = [{ include-group = "lint" }, { include-group = "test" }]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+package = true
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+addopts = "--cov=autosar_she --cov-fail-under=90 --cov-report=html -v -s"
