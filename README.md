@@ -31,10 +31,23 @@ m1, m2, m3, m4, m5 = memory_update(
 
 ### Web
 
-I create a web app (pyodide) to use this library and provide user interface to help do some quick calculation.
+The calculator is available on GitHub Pages. PyPI distributions contain only the library, not the Panel app.
 
-It can be access in Github Page, or checkout `github-page` branch and serve it locally:
+To run the app locally, run this from the repository root:
 
 ```bash
-python -m http.server 8000
+uv run --group dev panel serve src/app/main.py
 ```
+
+To export the app for the browser, run these commands from the repository root. The export uses a freshly built library wheel:
+
+```bash
+build_dir=$(mktemp -d)
+uv build --wheel --out-dir "$build_dir"
+uv run --group dev panel convert src/app/main.py --to pyodide-worker \
+    --out "$build_dir/site" --requirements "$build_dir"/*.whl \
+    --resources src/app/calculator.py
+mv "$build_dir/site/main.html" "$build_dir/site/index.html"
+```
+
+In the GitHub repository, go to **Settings > Pages** and set **Source** to **GitHub Actions**. The [Pages workflow](.github/workflows/pages.yml) deploys the calculator on pushes to `main`. You can also run it manually from the **Actions** tab.

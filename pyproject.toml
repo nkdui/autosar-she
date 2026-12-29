@@ -1,6 +1,6 @@
 [project]
 name = "autosar-she"
-version = "1.0.5"
+version = "1.0.6"
 description = "Implementation of AUTOSAR-SHE MemoryUpdate protocol in Python"
 readme = "README.md"
 requires-python = ">=3.11, <3.15"
@@ -8,16 +8,36 @@ authors = [{ name = "Nguyen Khac Duy", email = "nkduy.prv@gmail.com" }]
 dependencies = ["bitarray>=3.7.2", "cryptography>=46.0.2"]
 
 [dependency-groups]
-lint = ["mypy>=1.18.2", "pylint>=4.0.1", "ruff>=0.14.0"]
+lint = ["mypy>=1.18.2", "param>=2.6.0", "pylint>=4.0.1", "ruff>=0.14.0"]
 test = ["pytest-cov>=7.1.0"]
-all = [{ include-group = "lint" }, { include-group = "test" }]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyter-bokeh>=4.1.0",
+    "watchfiles>=1.3.0",
+    "panel>=1.9.6",
+]
+ci = [{ include-group = "lint" }, { include-group = "test" }]
+all = [
+    { include-group = "lint" },
+    { include-group = "test" },
+    { include-group = "dev" },
+]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build.targets.wheel]
+packages = ["src/autosar_she"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src/autosar_she", "/test", "/pyproject.toml", "/README.md", "/LICENSE"]
+
 [tool.uv]
 package = true
+
+[tool.mypy]
+plugins = ["param.mypy_plugin"]
 
 [tool.pytest.ini_options]
 testpaths = ["test"]
