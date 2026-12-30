@@ -1,0 +1,43 @@
+name: Deploy calculator to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/configure-pages@v5
+      - name: Build calculator site
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/wheels"
+          uv run --locked --group dev panel convert src/app/main.py \
+            --to pyodide-worker --out site \
+            --requirements "$RUNNER_TEMP"/wheels/*.whl \
+            --resources src/app/calculator.py
+          mv site/main.html site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
